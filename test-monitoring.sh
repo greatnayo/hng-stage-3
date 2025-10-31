@@ -102,7 +102,7 @@ check_log_format() {
     sleep 2
     
     # Check if logs contain required fields
-    local log_output=$(docker-compose exec -T nginx tail -5 /var/log/nginx/access.log)
+    local log_output=$(docker compose exec -T nginx tail -5 /var/log/nginx/access.log)
     
     echo "Sample log entries:"
     echo "$log_output" | tail -2
@@ -167,7 +167,7 @@ check_watcher_processing() {
     log_info "========================================="
     
     # Check watcher logs
-    local watcher_logs=$(docker-compose logs --tail=20 alert_watcher)
+    local watcher_logs=$(docker compose logs --tail=20 alert_watcher)
     
     echo "Recent watcher logs:"
     echo "$watcher_logs" | tail -5
@@ -235,7 +235,7 @@ test_failover_alert() {
     
     # Check watcher logs for failover detection
     sleep 3
-    watcher_logs=$(docker-compose logs --tail=50 alert_watcher)
+    watcher_logs=$(docker compose logs --tail=50 alert_watcher)
     
     if echo "$watcher_logs" | grep -q "Failover Detected"; then
         log_success "✓ Watcher detected failover"
@@ -310,7 +310,7 @@ test_error_rate_alert() {
     sleep 5
     
     # Check watcher logs for error rate detection
-    watcher_logs=$(docker-compose logs --tail=50 alert_watcher)
+    watcher_logs=$(docker compose logs --tail=50 alert_watcher)
     
     if echo "$watcher_logs" | grep -q "High Error Rate"; then
         log_success "✓ Watcher detected high error rate"
@@ -373,7 +373,7 @@ test_maintenance_mode() {
     
     log_info "To enable maintenance mode:"
     echo "  1. Set MAINTENANCE_MODE=true in .env"
-    echo "  2. Restart alert_watcher: docker-compose restart alert_watcher"
+    echo "  2. Restart alert_watcher: docker compose restart alert_watcher"
     echo "  3. Failover alerts will be suppressed"
     
     echo ""
@@ -386,14 +386,14 @@ verify_log_volume() {
     log_info "========================================="
     
     # Check if watcher can access nginx logs
-    if docker-compose exec -T alert_watcher ls /var/log/nginx/access.log > /dev/null 2>&1; then
+    if docker compose exec -T alert_watcher ls /var/log/nginx/access.log > /dev/null 2>&1; then
         log_success "✓ Watcher can access Nginx logs"
     else
         log_error "✗ Watcher cannot access Nginx logs"
     fi
     
     # Check if logs are being written
-    local log_lines=$(docker-compose exec -T nginx wc -l /var/log/nginx/access.log | awk '{print $1}')
+    local log_lines=$(docker compose exec -T nginx wc -l /var/log/nginx/access.log | awk '{print $1}')
     if [ "$log_lines" -gt 0 ]; then
         log_success "✓ Nginx is writing logs ($log_lines lines)"
     else
@@ -459,8 +459,8 @@ main() {
     log_alert "  4. Confirm no duplicate alerts within cooldown period"
     
     echo ""
-    log_info "View watcher logs: docker-compose logs alert_watcher"
-    log_info "View nginx logs: docker-compose exec nginx tail -f /var/log/nginx/access.log"
+    log_info "View watcher logs: docker compose logs alert_watcher"
+    log_info "View nginx logs: docker compose exec nginx tail -f /var/log/nginx/access.log"
     
     echo ""
     
